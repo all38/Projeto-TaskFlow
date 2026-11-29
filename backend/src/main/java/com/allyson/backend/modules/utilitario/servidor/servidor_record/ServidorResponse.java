@@ -1,4 +1,4 @@
-package com.allyson.backend.modules.ultilitario.servidor.servidor_record;
+package com.allyson.backend.modules.utilitario.servidor.servidor_record;
 
 import java.time.LocalDateTime;
 

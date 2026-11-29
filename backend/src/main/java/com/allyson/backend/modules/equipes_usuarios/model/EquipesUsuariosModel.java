@@ -19,7 +19,7 @@ import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 
 @Entity
-@Table(name = "Teams_Users", uniqueConstraints = @UniqueConstraint(columnNames = { "ID_Time", "ID_Usuario" }))
+@Table(name = "Equipes_Usuarios", uniqueConstraints = @UniqueConstraint(columnNames = { "ID_Time", "ID_Usuario" }))
 public class EquipesUsuariosModel {
 
     @Id
@@ -27,10 +27,10 @@ public class EquipesUsuariosModel {
     @Column(name = "ID")
     private Integer id;
 
-    @Column(name = "Frontend_ID", nullable = false, unique = true, updatable = false)
+    @Column(name = "ID_Frontend", nullable = false, unique = true, updatable = false)
     private UUID frontendId;
 
-    @Column(name = "Backend_ID", nullable = false, length = 255, updatable = false)
+    @Column(name = "ID_Backend", nullable = false, length = 255, updatable = false)
     private String backendId;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -38,15 +38,15 @@ public class EquipesUsuariosModel {
     private UsuariosModel criador;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "ID_Time", nullable = false, updatable = false)
+    @JoinColumn(name = "ID_Equipe", nullable = false, updatable = false)
     private EquipesModel equipe;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "ID_Usuario", nullable = false, updatable = false)
     private UsuariosModel usuario;
 
-    @Column(name = "Nivel_Acesso_Time", nullable = false)
-    private Integer nivelAcessoTime;
+    @Column(name = "Nivel_Acesso_Equipe", nullable = false)
+    private Integer nivelAcessoEquipe;
 
     @Column(name = "Ativo", nullable = false)
     private boolean ativo = true;
@@ -104,11 +104,11 @@ public class EquipesUsuariosModel {
     }
 
     public Integer getNivelAcessoTime() {
-        return nivelAcessoTime;
+        return nivelAcessoEquipe;
     }
 
-    public void setNivelAcessoTime(Integer nivelAcessoTime) {
-        this.nivelAcessoTime = nivelAcessoTime;
+    public void setNivelAcessoTime(Integer nivelAcessoEquipe) {
+        this.nivelAcessoEquipe = nivelAcessoEquipe;
     }
 
     public boolean isAtivo() {

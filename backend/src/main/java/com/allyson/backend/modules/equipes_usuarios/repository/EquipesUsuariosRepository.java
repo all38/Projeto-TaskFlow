@@ -23,7 +23,7 @@ public interface EquipesUsuariosRepository extends JpaRepository<EquipesUsuarios
 
     @Query("""
             SELECT new com.allyson.backend.modules.equipes_usuarios.dto.buscar.EquipesUsuariosDetalheResponse(
-                eu.frontendId, eu.nivelAcessoTime, e.frontendId, e.nomeEquipe, e.ativo,
+                eu.frontendId, eu.nivelAcessoEquipe, e.frontendId, e.nomeEquipe, e.ativo,
                 e.dataCriacao, criador.nome, criador.email, resp.nome, resp.email, u.nome, u.email)
             FROM EquipesUsuariosModel eu
             JOIN eu.equipe e
@@ -35,7 +35,7 @@ public interface EquipesUsuariosRepository extends JpaRepository<EquipesUsuarios
 
     @Query("""
             SELECT new com.allyson.backend.modules.equipes_usuarios.dto.buscar.EquipesUsuariosDetalheResponse(
-                eu.frontendId, eu.nivelAcessoTime, e.frontendId, e.nomeEquipe, e.ativo,
+                eu.frontendId, eu.nivelAcessoEquipe, e.frontendId, e.nomeEquipe, e.ativo,
                 e.dataCriacao, criador.nome, criador.email, resp.nome, resp.email, u.nome, u.email)
             FROM EquipesUsuariosModel eu
             JOIN eu.equipe e
@@ -48,7 +48,7 @@ public interface EquipesUsuariosRepository extends JpaRepository<EquipesUsuarios
 
     @Query("""
             SELECT new com.allyson.backend.modules.equipes_usuarios.dto.buscar.EquipesUsuariosDetalheResponse(
-                eu.frontendId, eu.nivelAcessoTime, e.frontendId, e.nomeEquipe, e.ativo,
+                eu.frontendId, eu.nivelAcessoEquipe, e.frontendId, e.nomeEquipe, e.ativo,
                 e.dataCriacao, criador.nome, criador.email, resp.nome, resp.email, u.nome, u.email)
             FROM EquipesUsuariosModel eu
             JOIN eu.equipe e

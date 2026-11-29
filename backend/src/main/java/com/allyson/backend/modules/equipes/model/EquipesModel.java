@@ -18,7 +18,7 @@ import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name = "Teams")
+@Table(name = "Equipes")
 public class EquipesModel {
 
     @Id
@@ -26,10 +26,10 @@ public class EquipesModel {
     @Column(name = "ID")
     private Integer id;
 
-    @Column(name = "Frontend_ID", nullable = false, unique = true, updatable = false)
+    @Column(name = "ID_Frontend", nullable = false, unique = true, updatable = false)
     private UUID frontendId;
 
-    @Column(name = "Backend_ID", nullable = false, length = 255)
+    @Column(name = "ID_Backend", nullable = false, length = 255)
     private String backendId;
 
     @Column(name = "Nome_Equipe", nullable = false, length = 50)
@@ -39,11 +39,11 @@ public class EquipesModel {
     private String descricaoEquipe;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "ID_Criador", nullable = false, foreignKey = @ForeignKey(name = "FK_Teams_Users_Criador"))
+    @JoinColumn(name = "ID_Criador", nullable = false, foreignKey = @ForeignKey(name = "FK_Equipes_Usuarios_Criador"))
     private UsuariosModel criador;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "ID_Responsavel", nullable = false, foreignKey = @ForeignKey(name = "FK_Teams_Users_Responsavel"))
+    @JoinColumn(name = "ID_Responsavel", nullable = false, foreignKey = @ForeignKey(name = "FK_Equipes_Usuarios_Responsavel"))
     private UsuariosModel responsavel;
 
     @Column(name = "Data_Criacao", nullable = false, updatable = false)

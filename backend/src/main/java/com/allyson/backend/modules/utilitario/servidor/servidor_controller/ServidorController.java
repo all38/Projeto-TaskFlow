@@ -1,4 +1,4 @@
-package com.allyson.backend.modules.ultilitario.servidor.servidor_controller;
+package com.allyson.backend.modules.utilitario.servidor.servidor_controller;
 
 import java.time.LocalDateTime;
 
@@ -6,7 +6,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.allyson.backend.modules.ultilitario.servidor.servidor_record.ServidorResponse;
+import com.allyson.backend.modules.utilitario.servidor.servidor_record.ServidorResponse;
 
 import oshi.SystemInfo;
 import oshi.hardware.CentralProcessor;

@@ -19,8 +19,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestParam;
-
 
 @RestController
 @RequestMapping("/equipes-usuarios")
@@ -35,10 +33,7 @@ public class EquipesUsuariosController {
     @PostMapping
     public ResponseEntity<EquipesUsuariosResponse> inserirUsuarioEquipe(
             @RequestBody @Valid EquipesUsuariosRequest request) {
-
-        UUID frontendIdUser = UUID.fromString("47B1B26B-7761-4D94-BEAB-00964332010B"); // provisório
-
-        EquipesUsuariosResponse response = equipesUsuariosService.criar(request, frontendIdUser);
+        EquipesUsuariosResponse response = equipesUsuariosService.criar(request);
         URI location = URI.create("/equipes-usuarios/" + response.frontendId());
         return ResponseEntity.created(location).body(response);
     }

@@ -16,7 +16,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
-@Table(name = "Users")
+@Table(name = "Usuarios")
 @Getter
 @Setter
 @NoArgsConstructor
@@ -27,10 +27,10 @@ public class UsuariosModel {
     @Column(name = "ID")
     private Integer id;
 
-    @Column(name = "Frontend_ID", nullable = false, unique = true, updatable = false)
+    @Column(name = "ID_Frontend", nullable = false, unique = true, updatable = false)
     private UUID frontendId;
 
-    @Column(name = "Backend_ID", nullable = false, length = 255)
+    @Column(name = "ID_Backend", nullable = false, length = 255)
     private String backendId;
 
     @Column(name = "Nome", nullable = false, length = 150)

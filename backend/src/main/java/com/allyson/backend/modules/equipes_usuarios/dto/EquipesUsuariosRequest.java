@@ -10,6 +10,8 @@ public record EquipesUsuariosRequest(
 
         @NotNull(message = "Precisa conter o ID do usuário") UUID usuarioId,
 
+        @NotNull(message = "Precisa conter o ID do criador") UUID criadorID,
+
         @NotNull(message = "Precisa conter o nível de acesso") Integer nivelAcesso
 
 ) {

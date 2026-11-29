@@ -35,14 +35,11 @@ public class EquipesUsuariosService {
         this.usuariosRepository = usuariosRepository;
     }
 
-    /**
-     * @param criadorFrontendId UUID do usuário autenticado (vem do token/sessão,
-     *                          nunca do body da requisição).
-     */
-    @Transactional
-    public EquipesUsuariosResponse criar(EquipesUsuariosRequest request, UUID criadorFrontendId) {
 
-        UsuariosModel criador = usuariosRepository.findByFrontendId(criadorFrontendId)
+    @Transactional
+    public EquipesUsuariosResponse criar(EquipesUsuariosRequest request) {
+
+        UsuariosModel criador = usuariosRepository.findByFrontendId(request.criadorID())
                 .orElseThrow(() -> new EntityNotFoundException("Criador não encontrado"));
 
         UsuariosModel usuario = usuariosRepository.findByFrontendId(request.usuarioId())

@@ -19,8 +19,6 @@ import com.allyson.backend.modules.equipes.dto.EquipesResponse;
 import com.allyson.backend.modules.equipes.service.EquipesService;
 
 import jakarta.validation.Valid;
-import org.springframework.web.bind.annotation.RequestParam;
-
 
 @RestController
 @RequestMapping("/equipes")
