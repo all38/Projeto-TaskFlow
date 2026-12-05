@@ -26,11 +26,16 @@ public class JwtFilter extends OncePerRequestFilter {
     }
 
     // Rotas públicas: o filtro nem tenta validar token nelas
+    // @Override
+    // protected boolean shouldNotFilter(HttpServletRequest request) {
+    // String path = request.getServletPath();
+    // return path.equals("/auth/login")
+    // || (path.equals("/usuarios") && request.getMethod().equals("POST"));
+    // }
+
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
-        String path = request.getServletPath();
-        return path.equals("/auth/login")
-                || (path.equals("/usuarios") && request.getMethod().equals("POST"));
+        return request.getServletPath().equals("/auth/login");
     }
 
     @Override
