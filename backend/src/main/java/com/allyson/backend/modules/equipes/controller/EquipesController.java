@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.allyson.backend.modules.equipes.dto.EquipesRequest;
 import com.allyson.backend.modules.equipes.dto.EquipesResponse;
+import com.allyson.backend.modules.equipes.dto.atualizar.EquipesAtualizarRequest;
 import com.allyson.backend.modules.equipes.service.EquipesService;
 
 import jakarta.validation.Valid;
@@ -32,15 +33,11 @@ public class EquipesController {
 
     @PostMapping
     public ResponseEntity<EquipesResponse> criar(@RequestBody @Valid EquipesRequest request) {
-        // Provisório: troque pelo ID do usuário autenticado quando tiver login
-        Integer idUsuarioLogado = 1;
-
-        EquipesResponse response = equipesService.criar(request, idUsuarioLogado);
-
+        EquipesResponse response = equipesService.criar(request);
         URI location = URI.create("/times/" + response.frontendId());
-        return ResponseEntity.created(location).body(response); // 201 Created
+        return ResponseEntity.created(location).body(response);
     }
-    
+
     @GetMapping
     public ResponseEntity<List<EquipesResponse>> listar() {
         return ResponseEntity.ok(equipesService.listar());
@@ -51,16 +48,14 @@ public class EquipesController {
         return ResponseEntity.ok(equipesService.buscarPorFrontendId(frontendId));
     }
 
-    @PutMapping("/{frontendId}")
-    public ResponseEntity<EquipesResponse> atualizar(
-            @PathVariable UUID frontendId,
-            @RequestBody @Valid EquipesRequest request) {
-        return ResponseEntity.ok(equipesService.atualizar(frontendId, request));
+    @PutMapping("/")
+    public ResponseEntity<EquipesResponse> atualizar(@RequestBody @Valid EquipesAtualizarRequest request) {
+        return ResponseEntity.ok(equipesService.atualizar(request));
     }
 
-    @DeleteMapping("/{frontendId}")
-    public ResponseEntity<Void> desativar(@PathVariable UUID frontendId) {
-        equipesService.desativar(frontendId);
-        return ResponseEntity.noContent().build(); // 204 No Content
-    }
+    // @DeleteMapping("/{frontendId}")
+    // public ResponseEntity<Void> desativar(@PathVariable UUID frontendId) {
+    // equipesService.desativar(frontendId);
+    // return ResponseEntity.noContent().build(); // 204 No Content
+    // }
 }

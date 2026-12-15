@@ -12,5 +12,7 @@ public record EquipesRequest(
 
         @Size(max = 200, message = "A descrição deve ter no máximo 200 caracteres") String descricaoEquipe,
 
-        @NotNull(message = "O responsável é obrigatório") UUID responsavelId) {
+        @NotNull(message = "O FrontendID do Criador é exigido!") UUID criadorId,
+
+        @NotNull(message = "O responsável é obrigatório!") UUID responsavelId) {
 }

@@ -33,9 +33,6 @@ public class UsuariosController {
     public ResponseEntity<UsuariosResponse> criar(
             @RequestBody @Valid UsuariosRequest req,
             Authentication auth) {
-
-        // Em rota pública sem token o principal é "anonymousUser" (String), por isso o
-        // instanceof
         UUID idSolicitante = (auth != null && auth.getPrincipal() instanceof UUID id) ? id : null;
 
         UsuariosResponse criado = service.criar(req, idSolicitante);

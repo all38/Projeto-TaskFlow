@@ -48,9 +48,13 @@ public class UsuariosModel {
     @Column(name = "Data_Criacao", nullable = false, updatable = false)
     private LocalDateTime dataCriacao;
 
+    @Column(name = "Data_Alteracao", nullable = true, updatable = true)
+    private LocalDateTime dataAlteracao;
+
     @PrePersist
     void antesDeSalvar() {
         if (frontendId == null) frontendId = UUID.randomUUID();
         if (dataCriacao == null) dataCriacao = LocalDateTime.now();
+        // if (dataAlteracao == null) dataAlteracao = LocalDateTime.now();
     }
 }

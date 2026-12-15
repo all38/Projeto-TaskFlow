@@ -1,5 +1,6 @@
 package com.allyson.backend.modules.usuarios.service;
 
+import com.allyson.backend.modules.equipes_usuarios.repository.EquipesUsuariosRepository;
 import java.util.List;
 import java.util.UUID;
 
@@ -26,7 +27,8 @@ public class UsuariosService {
     private final JwtService jwtService;
 
     public UsuariosService(UsuariosRepository repository, UsuariosPermisaoAplicacaoRepository repositoryPermisao,
-            PasswordEncoder passwordEncoder, JwtService jwtService) {
+            PasswordEncoder passwordEncoder, JwtService jwtService,
+            EquipesUsuariosRepository equipesUsuariosRepository) {
         this.repository = repository;
         this.repositoryPermisao = repositoryPermisao;
         this.passwordEncoder = passwordEncoder;
@@ -76,7 +78,8 @@ public class UsuariosService {
                         "Nível de acesso inválido");
             }
 
-            // 6) não pode conceder nível acima do próprio (ex.: Gerente criando Administrador)
+            // 6) não pode conceder nível acima do próprio (ex.: Gerente criando
+            // Administrador)
             if (req.nivelAcesso() < nivelSolicitante) {
                 throw new ResponseStatusException(HttpStatus.FORBIDDEN,
                         "Não é possível conceder um nível superior ao seu");
@@ -90,7 +93,7 @@ public class UsuariosService {
         conta.setEmail(email);
         conta.setSenhaHash(passwordEncoder.encode(req.senha()));
         conta.setBackendId(UUID.randomUUID().toString());
-        repository.saveAndFlush(conta); // flush para o banco gerar ID_Frontend
+        repository.saveAndFlush(conta);
 
         UsuariosPermisaoAplicacaoModel permissao = new UsuariosPermisaoAplicacaoModel();
         permissao.setIdFrontendUsuario(conta.getFrontendId());
@@ -98,6 +101,31 @@ public class UsuariosService {
         repositoryPermisao.save(permissao);
 
         return UsuariosResponse.from(conta);
+    }
+
+    @Transactional
+    public UsuariosResponse desativar(UUID frontendIdSolicitante, UUID frontendIdDesativar) {
+
+        if (frontendIdSolicitante.equals(frontendIdDesativar)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Não é possível desativar o próprio usuário");
+        }
+
+        Integer nivelSolicitante = repositoryPermisao.buscarNivelAcessoUsuario(frontendIdSolicitante)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN,
+                        "Solicitante sem permissão"));
+
+        if (nivelSolicitante > 2) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                    "Nível de acesso insuficiente");
+        }
+
+        UsuariosModel usuarioDesativar = repository.findByFrontendId(frontendIdDesativar)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+                        "Usuário para desativar não encontrado"));
+
+        usuarioDesativar.setAtivo(false);
+        return UsuariosResponse.from(usuarioDesativar);
     }
 
     public List<UsuariosResponse> listar() {

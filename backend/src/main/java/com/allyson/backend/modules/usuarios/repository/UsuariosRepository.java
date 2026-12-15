@@ -4,7 +4,6 @@ import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.data.jpa.repository.JpaRepository;
-
 import com.allyson.backend.modules.usuarios.model.UsuariosModel;
 
 public interface UsuariosRepository extends JpaRepository<UsuariosModel, Integer> {

@@ -16,8 +16,12 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
+import lombok.Getter;
+import lombok.Setter;
 
 @Entity
+@Getter
+@Setter
 @Table(name = "Equipes")
 public class EquipesModel {
 
@@ -49,14 +53,15 @@ public class EquipesModel {
     @Column(name = "Data_Criacao", nullable = false, updatable = false)
     private LocalDateTime dataCriacao;
 
+    @Column(name = "Data_Alteracao", nullable = true, updatable = true)
+    private LocalDateTime dataAlteracao;
+
     @Column(name = "Ativo", nullable = false)
     private boolean ativo = true;
 
-    // Construtor vazio exigido pelo JPA
     public EquipesModel() {
     }
 
-    // Preenche os defaults que no banco são NEWID() e SYSDATETIME()
     @PrePersist
     void prePersist() {
         if (frontendId == null) {
@@ -65,67 +70,5 @@ public class EquipesModel {
         if (dataCriacao == null) {
             dataCriacao = LocalDateTime.now();
         }
-    }
-
-    // Getters e setters
-
-    public Integer getId() {
-        return id;
-    }
-
-    public UUID getFrontendId() {
-        return frontendId;
-    }
-
-    public String getBackendId() {
-        return backendId;
-    }
-
-    public void setBackendId(String backendId) {
-        this.backendId = backendId;
-    }
-
-    public String getNomeEquipe() {
-        return nomeEquipe;
-    }
-
-    public void setNomeEquipe(String nomeEquipe) {
-        this.nomeEquipe = nomeEquipe;
-    }
-
-    public String getDescricaoEquipe() {
-        return descricaoEquipe;
-    }
-
-    public void setDescricaoEquipe(String descricaoEquipe) {
-        this.descricaoEquipe = descricaoEquipe;
-    }
-
-    public UsuariosModel getCriador() {
-        return criador;
-    }
-
-    public void setCriador(UsuariosModel criador) {
-        this.criador = criador;
-    }
-
-    public UsuariosModel getResponsavel() {
-        return responsavel;
-    }
-
-    public void setResponsavel(UsuariosModel responsavel) {
-        this.responsavel = responsavel;
-    }
-
-    public LocalDateTime getDataCriacao() {
-        return dataCriacao;
-    }
-
-    public boolean isAtivo() {
-        return ativo;
-    }
-
-    public void setAtivo(boolean ativo) {
-        this.ativo = ativo;
     }
 }

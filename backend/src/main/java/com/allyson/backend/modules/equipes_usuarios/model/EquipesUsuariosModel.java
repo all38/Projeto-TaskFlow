@@ -17,8 +17,12 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
+import lombok.Getter;
+import lombok.Setter;
 
 @Entity
+@Getter
+@Setter
 @Table(name = "Equipes_Usuarios", uniqueConstraints = @UniqueConstraint(columnNames = { "ID_Time", "ID_Usuario" }))
 public class EquipesUsuariosModel {
 
@@ -54,6 +58,9 @@ public class EquipesUsuariosModel {
     @Column(name = "Data_Criacao", nullable = false, updatable = false)
     private LocalDateTime dataCriacao;
 
+    @Column(name = "Data_Alteracao", nullable = true, updatable = true)
+    private LocalDateTime dataAlteracao;
+
     public EquipesUsuariosModel() {
     }
 
@@ -67,59 +74,11 @@ public class EquipesUsuariosModel {
             dataCriacao = LocalDateTime.now();
     }
 
-    public Integer getId() {
-        return id;
-    }
-
-    public UUID getFrontendId() {
-        return frontendId;
-    }
-
-    public String getBackendId() {
-        return backendId;
-    }
-
-    public UsuariosModel getCriador() {
-        return criador;
-    }
-
-    public void setCriador(UsuariosModel criador) {
-        this.criador = criador;
-    }
-
-    public EquipesModel getEquipe() {
-        return equipe;
-    }
-
-    public void setEquipe(EquipesModel equipe) {
-        this.equipe = equipe;
-    }
-
-    public UsuariosModel getUsuario() {
-        return usuario;
-    }
-
-    public void setUsuario(UsuariosModel usuario) {
-        this.usuario = usuario;
-    }
-
     public Integer getNivelAcessoTime() {
         return nivelAcessoEquipe;
     }
 
     public void setNivelAcessoTime(Integer nivelAcessoEquipe) {
         this.nivelAcessoEquipe = nivelAcessoEquipe;
-    }
-
-    public boolean isAtivo() {
-        return ativo;
-    }
-
-    public void setAtivo(boolean ativo) {
-        this.ativo = ativo;
-    }
-
-    public LocalDateTime getDataCriacao() {
-        return dataCriacao;
     }
 }
