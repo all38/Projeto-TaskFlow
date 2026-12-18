@@ -5,7 +5,6 @@ import java.util.List;
 import java.util.UUID;
 
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -53,9 +52,4 @@ public class EquipesController {
         return ResponseEntity.ok(equipesService.atualizar(request));
     }
 
-    // @DeleteMapping("/{frontendId}")
-    // public ResponseEntity<Void> desativar(@PathVariable UUID frontendId) {
-    // equipesService.desativar(frontendId);
-    // return ResponseEntity.noContent().build(); // 204 No Content
-    // }
 }

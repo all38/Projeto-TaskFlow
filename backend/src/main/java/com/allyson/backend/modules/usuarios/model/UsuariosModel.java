@@ -55,6 +55,5 @@ public class UsuariosModel {
     void antesDeSalvar() {
         if (frontendId == null) frontendId = UUID.randomUUID();
         if (dataCriacao == null) dataCriacao = LocalDateTime.now();
-        // if (dataAlteracao == null) dataAlteracao = LocalDateTime.now();
     }
 }

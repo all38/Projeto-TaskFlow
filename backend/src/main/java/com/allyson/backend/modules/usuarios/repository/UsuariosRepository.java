@@ -11,4 +11,5 @@ public interface UsuariosRepository extends JpaRepository<UsuariosModel, Integer
     Optional<UsuariosModel> findByEmail(String email);
     Optional<UsuariosModel> findByFrontendId(UUID frontendId);
     boolean existsByFrontendId(UUID usuarioId);
+
 }

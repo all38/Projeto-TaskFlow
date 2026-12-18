@@ -33,9 +33,9 @@ public class UsuariosController {
     public ResponseEntity<UsuariosResponse> criar(
             @RequestBody @Valid UsuariosRequest req,
             Authentication auth) {
-        UUID idSolicitante = (auth != null && auth.getPrincipal() instanceof UUID id) ? id : null;
+        UUID idUsuarioCriador = (auth != null && auth.getPrincipal() instanceof UUID id) ? id : null;
 
-        UsuariosResponse criado = service.criar(req, idSolicitante);
+        UsuariosResponse criado = service.criar(idUsuarioCriador, req);
         URI location = URI.create("/usuarios/" + criado.frontendId());
         return ResponseEntity.created(location).body(criado);
     }

@@ -1,6 +1,10 @@
 package com.allyson.backend.modules.usuarios.service;
 
 import com.allyson.backend.modules.equipes_usuarios.repository.EquipesUsuariosRepository;
+import com.allyson.backend.modules.registros.config.Acoes;
+import com.allyson.backend.modules.registros.config.Tabelas;
+import com.allyson.backend.modules.registros.service.RegistrosService;
+
 import java.util.List;
 import java.util.UUID;
 
@@ -25,19 +29,22 @@ public class UsuariosService {
     private final UsuariosPermisaoAplicacaoRepository repositoryPermisao;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final RegistrosService registros;
 
     public UsuariosService(UsuariosRepository repository, UsuariosPermisaoAplicacaoRepository repositoryPermisao,
             PasswordEncoder passwordEncoder, JwtService jwtService,
-            EquipesUsuariosRepository equipesUsuariosRepository) {
+            EquipesUsuariosRepository equipesUsuariosRepository,
+            RegistrosService registros) {
         this.repository = repository;
         this.repositoryPermisao = repositoryPermisao;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
+        this.registros = registros;
     }
 
     @Transactional
-    public UsuariosResponse criar(UsuariosRequest req, UUID idSolicitante) {
-        String email = req.email().trim().toLowerCase();
+    public UsuariosResponse criar(UUID idUsuarioCriador, UsuariosRequest request) {
+        String email = request.email().trim().toLowerCase();
 
         if (repository.existsByEmail(email)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Email já cadastrado");
@@ -49,20 +56,20 @@ public class UsuariosService {
         if (primeiroUsuario) {
             nivelConcedido = 1; // Administrador
         } else {
-            // 1) precisa estar autenticado (solicitante vem do token)
-            if (idSolicitante == null) {
+            // 1) precisa estar autenticado
+            if (idUsuarioCriador == null) {
                 throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,
                         "Token ausente, inválido ou expirado");
             }
 
             // 2) precisa informar o nível desejado
-            if (req.nivelAcesso() == null) {
+            if (request.nivelAcesso() == null) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                         "nivelAcesso é obrigatório");
             }
 
             // 3) o solicitante precisa ter permissão cadastrada
-            Integer nivelSolicitante = repositoryPermisao.buscarNivelAcessoUsuario(idSolicitante)
+            Integer nivelSolicitante = repositoryPermisao.buscarNivelAcessoUsuario(idUsuarioCriador)
                     .orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN,
                             "Solicitante sem permissão"));
 
@@ -73,25 +80,25 @@ public class UsuariosService {
             }
 
             // 5) nível válido (1 a 6, conforme sua tabela)
-            if (req.nivelAcesso() < 1 || req.nivelAcesso() > 6) {
+            if (request.nivelAcesso() < 1 || request.nivelAcesso() > 6) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                         "Nível de acesso inválido");
             }
 
             // 6) não pode conceder nível acima do próprio (ex.: Gerente criando
             // Administrador)
-            if (req.nivelAcesso() < nivelSolicitante) {
+            if (request.nivelAcesso() < nivelSolicitante) {
                 throw new ResponseStatusException(HttpStatus.FORBIDDEN,
                         "Não é possível conceder um nível superior ao seu");
             }
 
-            nivelConcedido = req.nivelAcesso();
+            nivelConcedido = request.nivelAcesso();
         }
 
         UsuariosModel conta = new UsuariosModel();
-        conta.setNome(req.nome().trim());
+        conta.setNome(request.nome().trim());
         conta.setEmail(email);
-        conta.setSenhaHash(passwordEncoder.encode(req.senha()));
+        conta.setSenhaHash(passwordEncoder.encode(request.senha()));
         conta.setBackendId(UUID.randomUUID().toString());
         repository.saveAndFlush(conta);
 
@@ -100,18 +107,27 @@ public class UsuariosService {
         permissao.setNivelAcesso(nivelConcedido);
         repositoryPermisao.save(permissao);
 
+        Integer idAutor = primeiroUsuario
+                ? conta.getId()
+                : repository.findByFrontendId(idUsuarioCriador)
+                        .map(usuario -> usuario.getId())
+                        .orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN,
+                                "Usuário criador não encontrado"));
+
+        registros.salvar(idAutor, Tabelas.Registros.toString(), conta.getId(), Acoes.CRIAR.name());
+
         return UsuariosResponse.from(conta);
     }
 
     @Transactional
-    public UsuariosResponse desativar(UUID frontendIdSolicitante, UUID frontendIdDesativar) {
+    public UsuariosResponse desativar(UUID frontendidUsuarioCriador, UUID frontendIdDesativar) {
 
-        if (frontendIdSolicitante.equals(frontendIdDesativar)) {
+        if (frontendidUsuarioCriador.equals(frontendIdDesativar)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "Não é possível desativar o próprio usuário");
         }
 
-        Integer nivelSolicitante = repositoryPermisao.buscarNivelAcessoUsuario(frontendIdSolicitante)
+        Integer nivelSolicitante = repositoryPermisao.buscarNivelAcessoUsuario(frontendidUsuarioCriador)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN,
                         "Solicitante sem permissão"));
 
