@@ -14,25 +14,28 @@ import com.allyson.backend.login.dto.LoginResponse;
 import com.allyson.backend.modules.usuarios.dto.UsuariosResponse;
 import com.allyson.backend.modules.usuarios.service.UsuariosService;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/auth")
 public class AuthController {
 
-    private final UsuariosService service;
+    private final UsuariosService usuariosService;
 
     public AuthController(UsuariosService service) {
-        this.service = service;
+        this.usuariosService = service;
     }
 
     @PostMapping("/login")
-    public LoginResponse login(@RequestBody @Valid LoginRequest req) {
-        return new LoginResponse(service.login(req.email(), req.senha()));
+    public LoginResponse login(@RequestBody @Valid LoginRequest req, HttpServletRequest request) {
+        String ip = request.getRemoteAddr();
+        String dispositivo = request.getHeader("User-Agent");
+        return usuariosService.login(req.email(), req.senha(), ip, dispositivo);
     }
 
     @GetMapping("/me")
     public UsuariosResponse eu(@AuthenticationPrincipal UUID frontendId) {
-        return service.buscar(frontendId);
+        return usuariosService.buscar(frontendId);
     }
 }

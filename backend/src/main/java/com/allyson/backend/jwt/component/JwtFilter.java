@@ -1,4 +1,4 @@
-package com.allyson.backend.login.component;
+package com.allyson.backend.jwt.component;
 
 import java.io.IOException;
 import java.util.List;
@@ -9,8 +9,9 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-import com.allyson.backend.login.service.JwtService;
+import com.allyson.backend.jwt.service.JwtService;
 
+import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -39,7 +40,9 @@ public class JwtFilter extends OncePerRequestFilter {
     }
 
     @Override
-    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
+    protected void doFilterInternal(
+            HttpServletRequest request,
+            HttpServletResponse response,
             FilterChain chain) throws ServletException, IOException {
 
         String header = request.getHeader("Authorization");
@@ -48,14 +51,16 @@ public class JwtFilter extends OncePerRequestFilter {
             String token = header.substring(7);
 
             try {
-                if (jwtService.valido(token)) {
-                    UUID frontendId = jwtService.validarEObterId(token);
-                    var auth = new UsernamePasswordAuthenticationToken(frontendId, null, List.of());
-                    SecurityContextHolder.getContext().setAuthentication(auth);
-                }
-            } catch (RuntimeException e) {
-                // Token malformado/expirado: segue como anônimo.
-                // O .anyRequest().authenticated() devolve o 401 em JSON.
+                UUID frontendId = jwtService.validarEObterId(token);
+
+                var auth = new UsernamePasswordAuthenticationToken(
+                        frontendId,
+                        null,
+                        List.of());
+
+                SecurityContextHolder.getContext().setAuthentication(auth);
+
+            } catch (JwtException | IllegalArgumentException e) {
                 SecurityContextHolder.clearContext();
             }
         }

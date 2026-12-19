@@ -1,6 +1,7 @@
 package com.allyson.backend.modules.registros.config;
 
 public enum Tabelas {
+    Registro_Acesso,
     Registros,
     Equipes_Projetos,
     Projetos,

@@ -4,6 +4,7 @@ import com.allyson.backend.modules.equipes_usuarios.repository.EquipesUsuariosRe
 import com.allyson.backend.modules.registros.config.Acoes;
 import com.allyson.backend.modules.registros.config.Tabelas;
 import com.allyson.backend.modules.registros.service.RegistrosService;
+import com.allyson.backend.modules.registros_acesso.service.RegistrosAcessoService;
 
 import java.util.List;
 import java.util.UUID;
@@ -14,7 +15,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
-import com.allyson.backend.login.service.JwtService;
+import com.allyson.backend.jwt.service.JwtService;
+import com.allyson.backend.login.dto.LoginResponse;
 import com.allyson.backend.modules.usuarios.dto.UsuariosRequest;
 import com.allyson.backend.modules.usuarios.dto.UsuariosResponse;
 import com.allyson.backend.modules.usuarios.model.UsuariosModel;
@@ -30,16 +32,34 @@ public class UsuariosService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final RegistrosService registros;
+    private final RegistrosAcessoService registrosAcessoService;
 
     public UsuariosService(UsuariosRepository repository, UsuariosPermisaoAplicacaoRepository repositoryPermisao,
             PasswordEncoder passwordEncoder, JwtService jwtService,
             EquipesUsuariosRepository equipesUsuariosRepository,
-            RegistrosService registros) {
+            RegistrosService registros,
+            RegistrosAcessoService registrosAcessoService) {
         this.repository = repository;
         this.repositoryPermisao = repositoryPermisao;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
         this.registros = registros;
+        this.registrosAcessoService = registrosAcessoService;
+    }
+
+    public LoginResponse login(String emailInformado, String senha, String ip, String dispositivo) {
+        String email = emailInformado.trim().toLowerCase();
+
+        UsuariosModel usuario = repository.findByEmail(email)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Credenciais inválidas"));
+
+        if (!passwordEncoder.matches(senha, usuario.getSenhaHash())) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Credenciais inválidas");
+        }
+
+        LoginResponse resposta = jwtService.gerar(usuario.getFrontendId(), usuario.getEmail());
+        registrosAcessoService.registrar(usuario, resposta, ip, dispositivo);
+        return resposta;
     }
 
     @Transactional
@@ -155,18 +175,5 @@ public class UsuariosService {
                 .map(UsuariosResponse::from)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Usuário não encontrado"));
-    }
-
-    public String login(String emailInformado, String senha) {
-        String email = emailInformado.trim().toLowerCase();
-
-        UsuariosModel usuario = repository.findByEmail(email)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Credenciais inválidas"));
-
-        if (!passwordEncoder.matches(senha, usuario.getSenhaHash())) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Credenciais inválidas");
-        }
-
-        return jwtService.gerar(usuario.getFrontendId(), usuario.getEmail());
     }
 }

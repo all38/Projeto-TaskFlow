@@ -1,4 +1,4 @@
-package com.allyson.backend.login.config;
+package com.allyson.backend.jwt.config;
 
 import java.io.IOException;
 import java.time.Instant;
@@ -18,7 +18,7 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
-import com.allyson.backend.login.component.JwtFilter;
+import com.allyson.backend.jwt.component.JwtFilter;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
